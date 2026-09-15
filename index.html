@@ -132,6 +132,14 @@
     }
     .phase-label { font-size: 13px; font-weight: 500; color: #2C2C2A; }
 
+    /* 管理员面板预设切换条 */
+    .preset-switch {
+      display: flex; align-items: center; gap: 10px; margin: 10px 0 16px; flex-wrap: wrap;
+    }
+    .preset-switch-label { font-size: 13px; color: #888780; }
+    .cfg-caption { font-size: 11px; color: #5B8DEF; margin: -2px 0 8px; }
+    .preset-switch .phase-option { flex: 0 0 auto; padding: 6px 14px; }
+
     /* 返回按钮 */
     .back-bar {
       display: flex; align-items: center; margin: -24px -28px 18px; padding: 12px 20px;
@@ -165,6 +173,11 @@
       font-size: 13px; color: #444441; line-height: 1.7; margin-bottom: 12px;
     }
     .combo-box strong { color: #185FA5; }
+    .meterbox-result {
+      background: #EAF3FB; border: 1px solid #C9E0F2; border-radius: 10px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px;
+    }
+    .meterbox-result .mb-value { font-size: 20px; font-weight: 700; color: #15538F; letter-spacing: 0.5px; }
     hr { border: none; border-top: 0.5px solid rgba(0,0,0,0.08); margin: 16px 0; }
 
     /* P功率双列展示 */
@@ -367,14 +380,25 @@
               <button class="btn-sm" onclick="exportXlsx('inverter')">导出xlsx</button>
             </div>
           </div>
+          <div class="preset-switch">
+            <span class="preset-switch-label">当前编辑预设：</span>
+            <label class="phase-option active" id="adminPresetRegular" onclick="selectInverterPreset('常规户用逆变器')">
+              <span class="phase-radio"></span><span class="phase-label">常规户用逆变器</span>
+            </label>
+            <label class="phase-option" id="adminPresetOverload" onclick="selectInverterPreset('1.0过载逆变器')">
+              <span class="phase-radio"></span><span class="phase-label">1.0过载逆变器</span>
+            </label>
+          </div>
           <div class="add-row-wrap" id="addForm-inverter">
             <input type="text" id="add-inv-model" placeholder="型号名称" class="wide">
             <input type="number" id="add-inv-power" placeholder="额定功率(kW)" min="1" class="narrow">
             <select id="add-inv-phase" class="narrow"><option value="single">单相</option><option value="three">三相</option></select>
+            <input type="text" id="add-inv-province" placeholder="省份" class="narrow">
+            <input type="text" id="add-inv-investor" placeholder="资方" class="narrow">
             <button class="btn-sm btn-confirm" onclick="addRow('inverter')">确认</button>
             <button class="btn-sm btn-cancel" onclick="cancelAdd('inverter')">取消</button>
           </div>
-          <div class="config-table-wrap"><table class="config-table"><thead><tr><th>型号名称</th><th>额定功率(kW)</th><th>相数</th><th class="action-col"></th></tr></thead><tbody id="invTb"></tbody></table></div>
+          <div class="config-table-wrap"><table class="config-table"><thead><tr><th>型号名称</th><th>额定功率(kW)</th><th>相数</th><th>省份</th><th>资方</th><th class="action-col"></th></tr></thead><tbody id="invTb"></tbody></table></div>
         </div>
 
         <!-- 配置4: 逆变器选型规则 -->
@@ -388,6 +412,15 @@
               <button class="btn-sm" onclick="exportXlsx('rules')">导出xlsx</button>
             </div>
           </div>
+          <div class="preset-switch">
+            <span class="preset-switch-label">当前编辑预设：</span>
+            <label class="phase-option active" id="adminRulesPresetRegular" onclick="selectRulesPreset('常规户用逆变器规则')">
+              <span class="phase-radio"></span><span class="phase-label">常规户用逆变器规则</span>
+            </label>
+            <label class="phase-option" id="adminRulesPresetOverload" onclick="selectRulesPreset('1.0过载逆变器规则')">
+              <span class="phase-radio"></span><span class="phase-label">1.0过载逆变器规则</span>
+            </label>
+          </div>
           <div class="add-row-wrap" id="addForm-rules">
             <input type="number" id="add-rules-pmin" placeholder="P下限" min="0" class="narrow">
             <input type="number" id="add-rules-pmax" placeholder="P上限" min="0" class="narrow">
@@ -398,6 +431,41 @@
             <button class="btn-sm btn-cancel" onclick="cancelAdd('rules')">取消</button>
           </div>
           <div class="config-table-wrap"><table class="config-table"><thead><tr><th>P（交流侧）范围</th><th>逆变器总功率</th><th>建议备案容量</th><th>建议组合</th><th class="action-col"></th></tr></thead><tbody id="rulesTb"></tbody></table></div>
+        </div>
+
+        <!-- 配置5: 表箱选型规则 -->
+        <div class="config-section">
+          <div class="config-header">
+            <span>表箱选型规则表</span>
+            <div class="btn-group">
+              <button class="btn-sm btn-add" onclick="showAddForm('meterbox')">+ 新增</button>
+              <button class="btn-sm btn-overwrite" onclick="importXlsxOverwrite('meterbox')" title="完全以导入表格内容覆盖当前数据">导入xlsx</button>
+              <button class="btn-sm btn-update" onclick="importXlsxUpdate('meterbox')" title="相同内容覆盖，新内容新增">更新xlsx</button>
+              <button class="btn-sm" onclick="exportXlsx('meterbox')">导出xlsx</button>
+            </div>
+          </div>
+          <div class="preset-switch">
+            <span class="preset-switch-label">当前编辑预设：</span>
+            <label class="phase-option active" id="adminMeterboxPresetRegular" onclick="selectMeterboxPreset('常规表箱')">
+              <span class="phase-radio"></span><span class="phase-label">常规表箱</span>
+            </label>
+            <label class="phase-option" id="adminMeterboxPresetOverload" onclick="selectMeterboxPreset('1.0过载表箱')">
+              <span class="phase-radio"></span><span class="phase-label">1.0过载表箱</span>
+            </label>
+          </div>
+          <div class="add-row-wrap" id="addForm-meterbox">
+            <input type="number" id="add-mb-pmin" placeholder="P下限" min="0" class="narrow">
+            <input type="number" id="add-mb-pmax" placeholder="P上限" min="0" class="narrow">
+            <input type="text" id="add-mb-model" placeholder="表箱型号" class="narrow">
+            <select id="add-mb-phase" class="narrow"><option value="三相">三相</option><option value="单相">单相</option></select>
+            <input type="text" id="add-mb-incomer" placeholder="进线方式" class="narrow">
+            <button class="btn-sm btn-confirm" onclick="addRow('meterbox')">确认</button>
+            <button class="btn-sm btn-cancel" onclick="cancelAdd('meterbox')">取消</button>
+          </div>
+          <div class="config-table-wrap"><table class="config-table"><thead><tr><th>逆变器功率范围</th><th>表箱型号</th><th>相数</th><th>进线方式</th><th class="action-col"></th></tr></thead><tbody id="mbTb"></tbody></table></div>
+          <div class="hint" style="margin-top:6px;font-size:10px;line-height:1.6;color:#888;">
+            常规表箱对应「常规户用逆变器」，1.0过载表箱对应「1.0过载逆变器」，选型时自动绑定、不可交叉。单相时结果固定为 63A单相一进一出。
+          </div>
         </div>
 
         <button class="save-all-btn" id="saveAllBtn" onclick="saveToCloud()">☁️ 保存并同步到云端（所有设备生效）</button>
@@ -414,6 +482,19 @@
       <label class="phase-option active" id="phaseThree" onclick="selectPhase('three')">
         <span class="phase-radio"></span>
         <span class="phase-label">三相 380V</span>
+      </label>
+    </div>
+
+    <!-- 逆变器配置预设 -->
+    <div class="sec-title">逆变器配置</div>
+    <div class="phase-selector" id="invPresetSelector">
+      <label class="phase-option active" id="presetRegular" onclick="selectInverterPreset('常规户用逆变器')">
+        <span class="phase-radio"></span>
+        <span class="phase-label">常规户用逆变器</span>
+      </label>
+      <label class="phase-option" id="presetOverload" onclick="selectInverterPreset('1.0过载逆变器')">
+        <span class="phase-radio"></span>
+        <span class="phase-label">1.0过载逆变器</span>
       </label>
     </div>
 
@@ -473,7 +554,7 @@
       </div>
     </div>
 
-    <button class="calc-btn" onclick="calculateInverter()">输出逆变器型号和组合</button>
+    <button class="calc-btn" onclick="calculateInverter()">输出逆变器型号、组合及表箱型号</button>
   </div>
 
   <!-- 结果卡片（计算后显示） -->
@@ -498,6 +579,7 @@
     <!-- 规则匹配结果（三相时显示，单相时隐藏） -->
     <div id="ruleMatchSection">
     <div class="sec-title">规则匹配结果</div>
+    <div class="cfg-caption" id="r-rulesName"></div>
     <div class="result-grid">
       <div class="metric">
         <div class="mlabel">最大允许逆变器总功率</div>
@@ -519,18 +601,24 @@
 
     <!-- 最优匹配结果 -->
     <div class="sec-title">最优匹配结果</div>
+    <div class="metric optimal" style="margin-bottom:12px;">
+      <div class="mlabel">最优备案容量</div>
+      <div class="mvalue" id="r-optCap">—</div>
+      <div class="munit">kW</div>
+    </div>
     <div class="result-grid col2">
-      <div class="metric optimal">
-        <div class="mlabel">最优备案容量</div>
-        <div class="mvalue" id="r-optCap">—</div>
-        <div class="munit">kW</div>
-      </div>
       <div class="metric optimal">
         <div class="mlabel">逆变器最优组合</div>
         <div class="mvalue" id="r-optCombo">—</div>
         <div class="munit"></div>
       </div>
+      <div class="metric optimal">
+        <div class="mlabel">最优表箱型号</div>
+        <div class="mvalue" id="r-meterbox">—</div>
+        <div class="munit"></div>
+      </div>
     </div>
+    <div class="cfg-caption" id="r-meterboxName" style="margin:-4px 0 8px;"></div>
 
     <div class="combo-box" id="optimalBox" style="display:none;">
       <strong>最优逆变器方案</strong>（精确匹配型号库，多台排除10/15/20kW）<br>
@@ -571,17 +659,27 @@ const DEFAULT_LOCATIONS = [
   { p: '云南省', c: '昆明市', d: '', t: '', r: 1.25 },
 ];
 const DEFAULT_INVERTERS = [
-  { model: '单相10kW', power: 10, phase: 'single' },
-  { model: '三相15kW', power: 15, phase: 'three' },
-  { model: '三相20kW', power: 20, phase: 'three' },
-  { model: '三相25kW', power: 25, phase: 'three' },
-  { model: '三相33kW', power: 33, phase: 'three' },
-  { model: '三相36kW', power: 36, phase: 'three' },
-  { model: '三相39kW', power: 39, phase: 'three' },
-  { model: '三相44kW', power: 44, phase: 'three' },
-  { model: '三相50kW', power: 50, phase: 'three' },
-  { model: '三相55kW', power: 55, phase: 'three' },
+  { model: '单相10kW', power: 10, phase: 'single', province: '', investor: '' },
+  { model: '三相15kW', power: 15, phase: 'three', province: '', investor: '' },
+  { model: '三相20kW', power: 20, phase: 'three', province: '', investor: '' },
+  { model: '三相25kW', power: 25, phase: 'three', province: '', investor: '' },
+  { model: '三相33kW', power: 33, phase: 'three', province: '', investor: '' },
+  { model: '三相36kW', power: 36, phase: 'three', province: '', investor: '' },
+  { model: '三相39kW', power: 39, phase: 'three', province: '', investor: '' },
+  { model: '三相44kW', power: 44, phase: 'three', province: '', investor: '' },
+  { model: '三相50kW', power: 50, phase: 'three', province: '', investor: '' },
+  { model: '三相55kW', power: 55, phase: 'three', province: '', investor: '' },
 ];
+
+// ============ 逆变器配置预设（用户可在选型页切换）============
+const INVERTER_PRESET_NAMES = ['常规户用逆变器', '1.0过载逆变器'];
+function buildDefaultInverterPresets() {
+  // 「常规户用逆变器」= 原默认型号库；「1.0过载逆变器」初始复制常规型号，管理员可调整
+  const reg = DEFAULT_INVERTERS.map(m => ({ ...m }));
+  const ovl = DEFAULT_INVERTERS.map(m => ({ ...m }));
+  return { '常规户用逆变器': reg, '1.0过载逆变器': ovl };
+}
+
 const DEFAULT_RULES = (function() {
   const left = [
     [0,10,10,10,'10'],[0,15,15,15,'15'],[15,20,20,20,'20'],[20,27,27,27,'27'],
@@ -602,11 +700,79 @@ const DEFAULT_RULES = (function() {
   return left.concat(right).map(r => ({ pMin: r[0], pMax: r[1], maxInvPower: r[2], recCapacity: r[3], combo: r[4] }));
 })();
 
+// ============ 逆变器选型规则预设（与逆变器型号库预设一一对应，选型时不可交叉）============
+const RULES_PRESET_NAMES = ['常规户用逆变器规则', '1.0过载逆变器规则'];
+function buildDefaultRulesPresets() {
+  // 两套规则初始均复制默认规则，管理员可分别调整（1.0过载规则请按实际过载参数修改）
+  const reg = DEFAULT_RULES.map(r => ({ ...r }));
+  const ovl = DEFAULT_RULES.map(r => ({ ...r }));
+  return { '常规户用逆变器规则': reg, '1.0过载逆变器规则': ovl };
+}
+// 逆变器型号库预设 → 对应规则预设（强制绑定，不能交叉）
+function rulesKeyForInverter(invKey) {
+  return invKey === '1.0过载逆变器' ? '1.0过载逆变器规则' : '常规户用逆变器规则';
+}
+// 选型计算时使用的规则（随逆变器预设自动切换）
+function getCurrentRules() {
+  const key = rulesKeyForInverter(selectedInverterPreset);
+  return rulesPresets[key] || [];
+}
+
+// ============ 表箱选型规则预设（与逆变器型号库预设一一对应，选型时不可交叉）============
+const METERBOX_PRESET_NAMES = ['常规表箱', '1.0过载表箱'];
+const METERBOX_REGULAR = [
+  { pMin: 0,   pMax: 30,  model: '63A',  phase: '三相', incomer: '一进一出' },
+  { pMin: 30,  pMax: 50,  model: '100A', phase: '三相', incomer: '一进一出' },
+  { pMin: 50,  pMax: 60,  model: '125A', phase: '三相', incomer: '一进一出' },
+  { pMin: 60,  pMax: 100, model: '200A', phase: '三相', incomer: '二进一出' },
+  { pMin: 100, pMax: 150, model: '315A', phase: '三相', incomer: '三进一出' },
+  { pMin: 150, pMax: 200, model: '400A', phase: '三相', incomer: '四进一出' },
+  { pMin: 200, pMax: 250, model: '630A', phase: '三相', incomer: '五进一出' },
+  { pMin: 250, pMax: 300, model: '630A', phase: '三相', incomer: '六进一出' },
+  { pMin: 300, pMax: 350, model: '800A', phase: '三相', incomer: '七进一出' },
+  { pMin: 350, pMax: 400, model: '800A', phase: '三相', incomer: '八进一出' }
+];
+const METERBOX_OVERLOAD = [
+  { pMin: 0,   pMax: 33,  model: '63A',  phase: '三相', incomer: '一进一出' },
+  { pMin: 33,  pMax: 55,  model: '100A', phase: '三相', incomer: '一进一出' },
+  { pMin: 55,  pMax: 66,  model: '125A', phase: '三相', incomer: '一进一出' },
+  { pMin: 66,  pMax: 110, model: '200A', phase: '三相', incomer: '二进一出' },
+  { pMin: 110, pMax: 165, model: '315A', phase: '三相', incomer: '三进一出' },
+  { pMin: 165, pMax: 220, model: '400A', phase: '三相', incomer: '四进一出' },
+  { pMin: 220, pMax: 275, model: '630A', phase: '三相', incomer: '五进一出' },
+  { pMin: 275, pMax: 330, model: '630A', phase: '三相', incomer: '六进一出' },
+  { pMin: 330, pMax: 385, model: '800A', phase: '三相', incomer: '七进一出' },
+  { pMin: 385, pMax: 400, model: '800A', phase: '三相', incomer: '八进一出' }
+];
+function buildDefaultMeterboxPresets() {
+  // 常规表箱来自「电表箱选型规则表-常规.xlsx」，1.0过载表箱来自「电表箱选型规则表-1.0过载.xlsx」
+  return {
+    '常规表箱': METERBOX_REGULAR.map(r => ({ ...r })),
+    '1.0过载表箱': METERBOX_OVERLOAD.map(r => ({ ...r }))
+  };
+}
+// 逆变器型号库预设 → 对应表箱预设（强制绑定，不能交叉）
+function meterboxKeyForInverter(invKey) {
+  return invKey === '1.0过载逆变器' ? '1.0过载表箱' : '常规表箱';
+}
+// 选型计算时使用的表箱规则（随逆变器预设自动切换）
+function getCurrentMeterbox() {
+  const key = meterboxKeyForInverter(selectedInverterPreset);
+  return meterboxPresets[key] || [];
+}
+
 // ============ 状态 ============
 let panelConfig = [];
 let locationConfig = [];
-let inverterConfig = [];
-let rulesConfig = [];
+let inverterPresets = {};                  // { 预设名: [型号] }
+let selectedInverterPreset = '常规户用逆变器';
+let inverterConfig = [];                    // = inverterPresets[selectedInverterPreset]（实时引用）
+let rulesPresets = {};                      // { 规则预设名: [规则] }
+let selectedRulesPreset = '常规户用逆变器规则';
+let rulesConfig = [];                       // = rulesPresets[selectedRulesPreset]（实时引用）
+let meterboxPresets = {};                   // { 表箱预设名: [表箱规则] }
+let selectedMeterboxPreset = '常规表箱';
+let meterboxConfig = [];                    // = meterboxPresets[selectedMeterboxPreset]（实时引用）
 let isAdmin = false;
 let importTarget = '';
 let importMode = ''; // 'overwrite' or 'update'
@@ -657,7 +823,130 @@ async function createNewGist() {
 }
 
 function buildConfigPayload() {
-  return { panels: panelConfig, locations: locationConfig, inverters: inverterConfig, rules: rulesConfig, updatedAt: Date.now() };
+  return {
+    panels: panelConfig,
+    locations: locationConfig,
+    inverterPresets: inverterPresets,
+    selectedInverterPreset: selectedInverterPreset,
+    inverters: inverterConfig,   // 兼容旧版/小程序：保留当前激活预设的扁平数组
+    rulesPresets: rulesPresets,
+    selectedRulesPreset: selectedRulesPreset,
+    rules: getCurrentRules(),    // 兼容旧版/小程序：保留当前激活逆变器对应的规则
+    meterboxPresets: meterboxPresets,
+    selectedMeterboxPreset: selectedMeterboxPreset,
+    meterboxes: meterboxConfig,  // 兼容旧版/小程序：保留当前激活表箱预设的扁平数组
+    updatedAt: Date.now()
+  };
+}
+
+// 从云端/本地数据还原逆变器预设
+function loadInverterData(cfg) {
+  if (cfg.inverterPresets && Object.keys(cfg.inverterPresets).length) {
+    inverterPresets = cfg.inverterPresets;
+    const sel = (cfg.selectedInverterPreset && inverterPresets[cfg.selectedInverterPreset])
+      ? cfg.selectedInverterPreset : Object.keys(inverterPresets)[0];
+    selectedInverterPreset = sel;
+    inverterConfig = inverterPresets[sel];
+  } else if (cfg.inverters && cfg.inverters.length) {
+    // 旧格式兼容：包成「常规户用逆变器」，并复制一份给「1.0过载逆变器」
+    inverterPresets = {
+      '常规户用逆变器': cfg.inverters.map(m => ({ ...m })),
+      '1.0过载逆变器': cfg.inverters.map(m => ({ ...m }))
+    };
+    selectedInverterPreset = '常规户用逆变器';
+    inverterConfig = inverterPresets['常规户用逆变器'];
+  } else {
+    inverterPresets = buildDefaultInverterPresets();
+    selectedInverterPreset = '常规户用逆变器';
+    inverterConfig = inverterPresets['常规户用逆变器'];
+  }
+}
+
+// 从云端/本地数据还原规则预设
+function loadRulesData(cfg) {
+  if (cfg.rulesPresets && Object.keys(cfg.rulesPresets).length) {
+    rulesPresets = cfg.rulesPresets;
+    const sel = (cfg.selectedRulesPreset && rulesPresets[cfg.selectedRulesPreset])
+      ? cfg.selectedRulesPreset : Object.keys(rulesPresets)[0];
+    selectedRulesPreset = sel;
+    rulesConfig = rulesPresets[sel];
+  } else if (cfg.rules && cfg.rules.length) {
+    // 旧格式兼容：扁平 rules → 包成两套默认规则预设
+    rulesPresets = {
+      '常规户用逆变器规则': cfg.rules.map(r => ({ ...r })),
+      '1.0过载逆变器规则': cfg.rules.map(r => ({ ...r }))
+    };
+    selectedRulesPreset = '常规户用逆变器规则';
+    rulesConfig = rulesPresets['常规户用逆变器规则'];
+  } else {
+    rulesPresets = buildDefaultRulesPresets();
+    selectedRulesPreset = '常规户用逆变器规则';
+    rulesConfig = rulesPresets['常规户用逆变器规则'];
+  }
+}
+
+// 从云端/本地数据还原表箱选型规则预设
+function loadMeterboxData(cfg) {
+  if (cfg.meterboxPresets && Object.keys(cfg.meterboxPresets).length) {
+    meterboxPresets = cfg.meterboxPresets;
+    const sel = (cfg.selectedMeterboxPreset && meterboxPresets[cfg.selectedMeterboxPreset])
+      ? cfg.selectedMeterboxPreset : Object.keys(meterboxPresets)[0];
+    selectedMeterboxPreset = sel;
+    meterboxConfig = meterboxPresets[sel];
+  } else if (cfg.meterboxes && cfg.meterboxes.length) {
+    // 旧格式兼容：扁平 meterboxes → 包成两套默认表箱预设
+    meterboxPresets = {
+      '常规表箱': cfg.meterboxes.map(r => ({ ...r })),
+      '1.0过载表箱': cfg.meterboxes.map(r => ({ ...r }))
+    };
+    selectedMeterboxPreset = '常规表箱';
+    meterboxConfig = meterboxPresets['常规表箱'];
+  } else {
+    meterboxPresets = buildDefaultMeterboxPresets();
+    selectedMeterboxPreset = '常规表箱';
+    meterboxConfig = meterboxPresets['常规表箱'];
+  }
+}
+
+// 同步选型页 & 管理员页的预设选择 UI
+function syncPresetSelectors() {
+  const set = (id, name) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', selectedInverterPreset === name); };
+  set('presetRegular', '常规户用逆变器');
+  set('presetOverload', '1.0过载逆变器');
+  set('adminPresetRegular', '常规户用逆变器');
+  set('adminPresetOverload', '1.0过载逆变器');
+}
+
+// 同步管理员页规则预设切换 UI
+function syncRulesPresetSelectors() {
+  const set = (id, name) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', selectedRulesPreset === name); };
+  set('adminRulesPresetRegular', '常规户用逆变器规则');
+  set('adminRulesPresetOverload', '1.0过载逆变器规则');
+}
+
+// 同步管理员页表箱预设切换 UI
+function syncMeterboxPresetSelectors() {
+  const set = (id, name) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', selectedMeterboxPreset === name); };
+  set('adminMeterboxPresetRegular', '常规表箱');
+  set('adminMeterboxPresetOverload', '1.0过载表箱');
+}
+
+// 切换表箱预设（仅管理员编辑用，选型计算按逆变器预设自动绑定对应表箱，不可交叉）
+function selectMeterboxPreset(name) {
+  if (!meterboxPresets[name]) return;
+  selectedMeterboxPreset = name;
+  meterboxConfig = meterboxPresets[name];
+  syncMeterboxPresetSelectors();
+  refreshAll();
+}
+
+// 切换规则预设（仅管理员编辑用，选型计算按逆变器预设自动绑定对应规则，不可交叉）
+function selectRulesPreset(name) {
+  if (!rulesPresets[name]) return;
+  selectedRulesPreset = name;
+  rulesConfig = rulesPresets[name];
+  syncRulesPresetSelectors();
+  refreshAll();
 }
 
 async function saveToCloud() {
@@ -704,8 +993,9 @@ async function loadFromCloud() {
       const cfg = JSON.parse(file.content);
       if (cfg.panels && cfg.panels.length) panelConfig = cfg.panels;
       if (cfg.locations && cfg.locations.length) locationConfig = cfg.locations;
-      if (cfg.inverters && cfg.inverters.length) inverterConfig = cfg.inverters;
-      if (cfg.rules && cfg.rules.length) rulesConfig = cfg.rules;
+      loadInverterData(cfg);
+      loadRulesData(cfg);
+      loadMeterboxData(cfg);
       saveLocalCache();
       setSyncStatus('ok', '✅ 已加载云端配置 · ' + new Date().toLocaleTimeString());
       refreshAll();
@@ -727,8 +1017,9 @@ function loadFromLocal() {
       const data = JSON.parse(saved);
       if (data.panels && data.panels.length) panelConfig = data.panels;
       if (data.locations && data.locations.length) locationConfig = data.locations;
-      if (data.inverters && data.inverters.length) inverterConfig = data.inverters;
-      if (data.rules && data.rules.length) rulesConfig = data.rules;
+      loadInverterData(data);
+      loadRulesData(data);
+      loadMeterboxData(data);
       if (panelConfig.length && inverterConfig.length) { refreshAll(); return; }
     } catch(e) {}
   }
@@ -738,8 +1029,15 @@ function loadFromLocal() {
 function useDefaults() {
   panelConfig    = DEFAULT_PANELS.map((w,i) => ({ id: i+1, watt: w }));
   locationConfig = DEFAULT_LOCATIONS.map((l,i) => ({ id: i+1, ...l }));
-  inverterConfig = DEFAULT_INVERTERS.map((m,i) => ({ id: i+1, ...m }));
-  rulesConfig    = DEFAULT_RULES.map((r,i) => ({ id: i+1, ...r }));
+  inverterPresets = buildDefaultInverterPresets();
+  selectedInverterPreset = '常规户用逆变器';
+  inverterConfig = inverterPresets['常规户用逆变器'];
+  rulesPresets  = buildDefaultRulesPresets();
+  selectedRulesPreset = '常规户用逆变器规则';
+  rulesConfig = rulesPresets['常规户用逆变器规则'];
+  meterboxPresets = buildDefaultMeterboxPresets();
+  selectedMeterboxPreset = '常规表箱';
+  meterboxConfig = meterboxPresets['常规表箱'];
   saveLocalCache();
   refreshAll();
 }
@@ -830,10 +1128,14 @@ function goBackToInput() {
 
 // ============ 刷新所有 ============
 function refreshAll() {
+  syncPresetSelectors();
+  syncRulesPresetSelectors();
+  syncMeterboxPresetSelectors();
   refreshPanelTable();
   refreshLocationTable();
   refreshInverterTable();
   refreshRulesTable();
+  refreshMeterboxTable();
   refreshPanelDropdown();
   refreshProvinceDropdown();
   calcDCPower();
@@ -852,12 +1154,17 @@ function refreshLocationTable() {
 }
 function refreshInverterTable() {
   document.getElementById('invTb').innerHTML = inverterConfig.length
-    ? inverterConfig.map(m => `<tr><td>${m.model}</td><td>${m.power}</td><td>${m.phase==='single'?'单相':'三相'}</td><td class="action-col"><button class="btn-sm btn-del" onclick="deleteRow('inverter',${m.id})">×</button></td></tr>`).join('')
-    : '<tr><td colspan="4" style="color:#B4B2A9;text-align:center;padding:8px;">暂无数据</td></tr>';
+    ? inverterConfig.map(m => `<tr><td>${m.model}</td><td>${m.power}</td><td>${m.phase==='single'?'单相':'三相'}</td><td>${m.province||''}</td><td>${m.investor||''}</td><td class="action-col"><button class="btn-sm btn-del" onclick="deleteRow('inverter',${m.id})">×</button></td></tr>`).join('')
+    : '<tr><td colspan="6" style="color:#B4B2A9;text-align:center;padding:8px;">暂无数据</td></tr>';
 }
 function refreshRulesTable() {
   document.getElementById('rulesTb').innerHTML = rulesConfig.length
     ? rulesConfig.map(rr => `<tr><td>${rr.pMin}＜P≤${rr.pMax}</td><td>${rr.maxInvPower}</td><td>${rr.recCapacity}</td><td>${rr.combo||'—'}</td><td class="action-col"><button class="btn-sm btn-del" onclick="deleteRow('rules',${rr.id})">×</button></td></tr>`).join('')
+    : '<tr><td colspan="5" style="color:#B4B2A9;text-align:center;padding:8px;">暂无数据</td></tr>';
+}
+function refreshMeterboxTable() {
+  document.getElementById('mbTb').innerHTML = meterboxConfig.length
+    ? meterboxConfig.map(mb => `<tr><td>${mb.pMin}＜P≤${mb.pMax}</td><td>${mb.model}</td><td>${mb.phase||''}</td><td>${mb.incomer||''}</td><td class="action-col"><button class="btn-sm btn-del" onclick="deleteRow('meterbox',${mb.id})">×</button></td></tr>`).join('')
     : '<tr><td colspan="5" style="color:#B4B2A9;text-align:center;padding:8px;">暂无数据</td></tr>';
 }
 
@@ -960,6 +1267,15 @@ function selectPhase(phase) {
   document.getElementById('phaseThree').classList.toggle('active', phase === 'three');
 }
 
+// 切换逆变器配置预设（选型页 / 管理员页共用）
+function selectInverterPreset(name) {
+  if (!inverterPresets[name]) return;
+  selectedInverterPreset = name;
+  inverterConfig = inverterPresets[name];
+  syncPresetSelectors();
+  refreshAll();
+}
+
 // ============ 最优组合算法 ============
 function findOptimalCombination(pac, n) {
   if (n <= 0 || inverterConfig.length === 0) return null;
@@ -987,10 +1303,23 @@ function findOptimalCombination(pac, n) {
 
 // ============ 选型规则查找 ============
 function lookupRule(pac) {
-  for (const r of rulesConfig) if (pac > r.pMin && pac <= r.pMax) return r;
+  const rs = getCurrentRules();
+  for (const r of rs) if (pac > r.pMin && pac <= r.pMax) return r;
   let best = null;
-  for (const r of rulesConfig) if (pac > r.pMax && (!best || r.pMax > best.pMax)) best = r;
+  for (const r of rs) if (pac > r.pMax && (!best || r.pMax > best.pMax)) best = r;
   return best;
+}
+
+// ============ 表箱选型 ============
+// power：实际选出的逆变器总功率（opt.total），按「逆变器功率范围」查表
+// 单相时固定输出 63A单相一进一出
+function calcMeterbox(power) {
+  if (selectedPhase === 'single') return '63A单相一进一出';
+  const rows = getCurrentMeterbox();
+  let row = rows.find(r => power > r.pMin && power <= r.pMax);
+  if (!row) row = rows.filter(r => r.pMax <= power).sort((a,b) => b.pMax - a.pMax)[0];
+  if (!row) return '—';
+  return row.model + row.phase + row.incomer;
 }
 
 // ============ 主计算 ============
@@ -1000,7 +1329,7 @@ function calculateInverter() {
   if (!selectedPhase) { alert('请先选择接入相数（单相 / 三相）'); return; }
   if (isNaN(acPower) || acPower <= 0) { alert('请先完成直流侧功率和容配比设置'); return; }
   if (acPower > 400) { alert('P(交流侧) 超出支持范围（最大 400 kW）'); return; }
-  if (!rulesConfig.length) { alert('逆变器选型规则表为空'); return; }
+  if (!getCurrentRules().length) { alert('逆变器选型规则表为空'); return; }
   if (!inverterConfig.length) { alert('逆变器型号库为空'); return; }
 
   // 检查所选相数是否有对应逆变器
@@ -1010,6 +1339,7 @@ function calculateInverter() {
   }
 
   const rule = lookupRule(acPower);
+  document.getElementById('r-rulesName').textContent = '适用配置表：' + rulesKeyForInverter(selectedInverterPreset);
   const n = getInverterCount(acPower);
   const opt = findOptimalCombination(acPower, n);
 
@@ -1044,9 +1374,14 @@ function calculateInverter() {
   } else {
     document.getElementById('r-optCap').textContent = '—';
     document.getElementById('r-optCombo').textContent = '—';
-    optBox.style.display = 'block';
+      optBox.style.display = 'block';
     optText.innerHTML = `当前${selectedPhase==='single'?'单相':'三相'}逆变器型号库无法满足该 P(AC) 要求，请检查配置`;
   }
+
+  // ---- 表箱选型结果（随逆变器预设自动绑定对应表箱预设，不交叉）----
+  const mbPower = opt ? opt.total : acPower;
+  document.getElementById('r-meterboxName').textContent = '适用配置表：' + meterboxKeyForInverter(selectedInverterPreset);
+  document.getElementById('r-meterbox').textContent = calcMeterbox(mbPower);
 
   showResultPage();
 }
@@ -1059,7 +1394,7 @@ function toggleAdmin() {
 
 // ============ 在线新增 ============
 function showAddForm(type) {
-  ['panel','location','inverter','rules'].forEach(t => { if(t!==type) cancelAdd(t); });
+  ['panel','location','inverter','rules','meterbox'].forEach(t => { if(t!==type) cancelAdd(t); });
   document.getElementById('addForm-'+type).classList.toggle('show');
 }
 function cancelAdd(type) {
@@ -1067,8 +1402,9 @@ function cancelAdd(type) {
   const ids = {
     panel: ['add-panel-watt'],
     location: ['add-loc-p','add-loc-c','add-loc-d','add-loc-t','add-loc-r'],
-    inverter: ['add-inv-model','add-inv-power','add-inv-phase'],
-    rules: ['add-rules-pmin','add-rules-pmax','add-rules-max','add-rules-rec','add-rules-combo']
+    inverter: ['add-inv-model','add-inv-power','add-inv-phase','add-inv-province','add-inv-investor'],
+    rules: ['add-rules-pmin','add-rules-pmax','add-rules-max','add-rules-rec','add-rules-combo'],
+    meterbox: ['add-mb-pmin','add-mb-pmax','add-mb-model','add-mb-phase','add-mb-incomer']
   };
   (ids[type]||[]).forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
 }
@@ -1095,9 +1431,11 @@ function addRow(type) {
       const model=document.getElementById('add-inv-model').value.trim();
       const power=parseInt(document.getElementById('add-inv-power').value);
       const phase=document.getElementById('add-inv-phase').value;
+      const province=document.getElementById('add-inv-province').value.trim();
+      const investor=document.getElementById('add-inv-investor').value.trim();
       if (!model) { alert('请输入型号名称'); return; }
       if (!power||power<=0) { alert('请输入有效额定功率'); return; }
-      inverterConfig.push({ id: nextId(inverterConfig), model, power, phase }); break;
+      inverterConfig.push({ id: nextId(inverterConfig), model, power, phase, province, investor }); break;
     }
     case 'rules': {
       const pMin=parseInt(document.getElementById('add-rules-pmin').value);
@@ -1110,6 +1448,17 @@ function addRow(type) {
       if (isNaN(recCap)||recCap<=0) { alert('请输入有效建议备案容量'); return; }
       rulesConfig.push({ id: nextId(rulesConfig), pMin, pMax, maxInvPower: maxInv, recCapacity: recCap, combo }); break;
     }
+    case 'meterbox': {
+      const pMin=parseInt(document.getElementById('add-mb-pmin').value);
+      const pMax=parseInt(document.getElementById('add-mb-pmax').value);
+      const model=document.getElementById('add-mb-model').value.trim();
+      const phase=document.getElementById('add-mb-phase').value;
+      const incomer=document.getElementById('add-mb-incomer').value.trim();
+      if (isNaN(pMin)||isNaN(pMax)||pMin>=pMax) { alert('请输入有效逆变器功率范围（下限 < 上限）'); return; }
+      if (!model) { alert('请输入表箱型号'); return; }
+      if (!incomer) { alert('请输入进线方式'); return; }
+      meterboxConfig.push({ id: nextId(meterboxConfig), pMin, pMax, model, phase, incomer }); break;
+    }
   }
   saveLocalCache();
   cancelAdd(type);
@@ -1119,12 +1468,13 @@ function addRow(type) {
 // ============ 在线删除 ============
 function deleteRow(type, id) {
   if (!confirm('确定删除这条记录？')) return;
-  const maps = { panel: 'panelConfig', location: 'locationConfig', inverter: 'inverterConfig', rules: 'rulesConfig' };
+  const maps = { panel: 'panelConfig', location: 'locationConfig', inverter: 'inverterConfig', rules: 'rulesConfig', meterbox: 'meterboxConfig' };
   const key = maps[type];
   if (key === 'panelConfig')    panelConfig    = panelConfig.filter(i => i.id !== id);
   if (key === 'locationConfig') locationConfig = locationConfig.filter(i => i.id !== id);
-  if (key === 'inverterConfig') inverterConfig = inverterConfig.filter(i => i.id !== id);
-  if (key === 'rulesConfig')    rulesConfig    = rulesConfig.filter(i => i.id !== id);
+  if (key === 'inverterConfig') { inverterPresets[selectedInverterPreset] = inverterConfig.filter(i => i.id !== id); inverterConfig = inverterPresets[selectedInverterPreset]; }
+  if (key === 'rulesConfig')    { rulesPresets[selectedRulesPreset] = rulesConfig.filter(i => i.id !== id); rulesConfig = rulesPresets[selectedRulesPreset]; }
+  if (key === 'meterboxConfig') { meterboxPresets[selectedMeterboxPreset] = meterboxConfig.filter(i => i.id !== id); meterboxConfig = meterboxPresets[selectedMeterboxPreset]; }
   saveLocalCache();
   refreshAll();
 }
@@ -1179,7 +1529,9 @@ function handleFileImport(event) {
               id: 0,
               model: String(r['型号名称']||r['model']||''),
               power: parseInt(r['额定功率(kW)']||r['power']||r['kW']||0),
-              phase: (ph === '单相' || ph === 'single') ? 'single' : 'three'
+              phase: (ph === '单相' || ph === 'single') ? 'single' : 'three',
+              province: String(r['省份']||r['province']||''),
+              investor: String(r['资方']||r['investor']||'')
             };
           }).filter(r => r.model && r.power > 0);
           break;
@@ -1197,6 +1549,21 @@ function handleFileImport(event) {
           }).filter(r => r.pMax > r.pMin);
           break;
         }
+        case 'meterbox': {
+          newRows = rows.map((r,i) => {
+            const rangeStr = String(r['逆变器功率范围']||r['range']||'0-0');
+            const nums = rangeStr.match(/\d+/g)||[0,0];
+            return {
+              id: 0,
+              pMin: parseInt(nums[0])||0,
+              pMax: parseInt(nums[1])||0,
+              model: String(r['表箱型号']||r['model']||''),
+              phase: String(r['相数']||r['phase']||'三相'),
+              incomer: String(r['进线方式']||r['incomer']||'')
+            };
+          }).filter(r => r.pMax > r.pMin && r.model);
+          break;
+        }
       }
 
       if (!newRows.length) { alert('未能解析到有效数据，请检查表格格式'); return; }
@@ -1207,8 +1574,9 @@ function handleFileImport(event) {
         newRows.forEach((r, i) => r.id = baseId + i);
         if (importTarget === 'panel') panelConfig = newRows;
         else if (importTarget === 'location') locationConfig = newRows;
-        else if (importTarget === 'inverter') inverterConfig = newRows;
-        else if (importTarget === 'rules') rulesConfig = newRows;
+        else if (importTarget === 'inverter') { inverterPresets[selectedInverterPreset] = newRows; inverterConfig = newRows; }
+        else if (importTarget === 'rules') { rulesPresets[selectedRulesPreset] = newRows; rulesConfig = newRows; }
+        else if (importTarget === 'meterbox') { meterboxPresets[selectedMeterboxPreset] = newRows; meterboxConfig = newRows; }
         saveLocalCache();
         refreshAll();
         alert(`导入成功！已完全覆盖为 ${newRows.length} 条记录\n（记得点"保存并同步"推送到云端）`);
@@ -1244,6 +1612,16 @@ function handleFileImport(event) {
               updated++;
             } else { nr.id = nextId(rulesConfig); rulesConfig.push(nr); added++; }
           });
+        } else if (importTarget === 'meterbox') {
+          newRows.forEach(nr => {
+            const existIdx = meterboxConfig.findIndex(mb => mb.pMin === nr.pMin && mb.pMax === nr.pMax);
+            if (existIdx >= 0) {
+              meterboxConfig[existIdx].model = nr.model;
+              meterboxConfig[existIdx].phase = nr.phase;
+              meterboxConfig[existIdx].incomer = nr.incomer;
+              updated++;
+            } else { nr.id = nextId(meterboxConfig); meterboxConfig.push(nr); added++; }
+          });
         }
         saveLocalCache();
         refreshAll();
@@ -1268,11 +1646,14 @@ function exportXlsx(target) {
       data = locationConfig.map(l => ({ '省': l.p, '市': l.c, '区县': l.d, '乡镇': l.t, '容配比上限': l.r }));
       sheetName = '地区容配比'; filename = '地区容配比配置表.xlsx'; break;
     case 'inverter':
-      data = inverterConfig.map(m => ({ '型号名称': m.model, '额定功率(kW)': m.power, '相数': m.phase==='single'?'单相':'三相' }));
+      data = inverterConfig.map(m => ({ '型号名称': m.model, '额定功率(kW)': m.power, '相数': m.phase==='single'?'单相':'三相', '省份': m.province||'', '资方': m.investor||'' }));
       sheetName = '逆变器型号库'; filename = '逆变器型号库.xlsx'; break;
     case 'rules':
       data = rulesConfig.map(rr => ({ 'P（交流侧）范围': `${rr.pMin}＜P≤${rr.pMax}`, '逆变器总功率': rr.maxInvPower, '建议备案容量': rr.recCapacity, '建议组合': rr.combo }));
       sheetName = '选型规则'; filename = '逆变器选型规则表.xlsx'; break;
+    case 'meterbox':
+      data = meterboxConfig.map(mb => ({ '逆变器功率范围': `${mb.pMin}＜P≤${mb.pMax}`, '表箱型号': mb.model, '相数': mb.phase, '进线方式': mb.incomer }));
+      sheetName = '表箱选型规则'; filename = '表箱选型规则表.xlsx'; break;
   }
   const ws = XLSX.utils.json_to_sheet(data);
   const wb = XLSX.utils.book_new();
